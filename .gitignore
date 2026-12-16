@@ -1,0 +1,29 @@
+# secrets
+.env
+*.pem
+*.key
+id_*
+certs/
+# raw evidence: only sanitised files in samples/ and reports/ are published
+data/
+*.pcap
+*.pcapng
+downloads/
+# VMs
+*.iso
+*.ova
+*.vdi
+# local
+.claude/settings.local.json
+__pycache__/
+# personal study notes (local only)
+learning/
+# local tooling
+CLAUDE.md
+.claude/
+# lab VM keys and console password
+lab/.secrets/
+# machine-specific paths
+lab/local.env
+# private planning notes (resume, interview prep, hardware)
+project-overview.md

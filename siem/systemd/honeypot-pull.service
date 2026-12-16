@@ -1,0 +1,7 @@
+[Unit]
+Description=Pull honeypot logs into the lab SIEM directory
+
+[Service]
+Type=oneshot
+# %h = home directory; edit if the repo lives elsewhere
+ExecStart=%h/Projects/Active-Cyber-Deception/siem/pull_logs.sh

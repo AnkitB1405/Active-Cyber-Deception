@@ -1,0 +1,72 @@
+<!-- Cowrie honeypot rules, ID range 100100-100199. Events arrive as JSON lines (log_format json), top-level fields. -->
+<group name="cowrie,honeypot,">
+
+  <!-- Base: every Cowrie event. Stock rules that use decoded_as json need their own fields
+       (e.g. 86600 needs event_type), which Cowrie lines lack, so nothing swallows these. -->
+  <rule id="100100" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="eventid">^cowrie\.</field>
+    <description>Cowrie honeypot event</description>
+  </rule>
+
+  <rule id="100101" level="3">
+    <if_sid>100100</if_sid>
+    <field name="eventid">^cowrie\.login\.failed$</field>
+    <description>Cowrie: failed login from $(src_ip) as $(username)</description>
+    <group>authentication_failed,</group>
+  </rule>
+
+  <rule id="100102" level="3">
+    <if_sid>100100</if_sid>
+    <field name="eventid">^cowrie\.login\.success$</field>
+    <description>Cowrie: successful login from $(src_ip) as $(username)</description>
+    <group>authentication_success,</group>
+  </rule>
+
+  <!-- #1 5+ failures from one source IP in 600 s. -->
+  <rule id="100110" level="8" frequency="5" timeframe="600">
+    <if_matched_sid>100101</if_matched_sid>
+    <same_field>src_ip</same_field>
+    <description>Cowrie: brute force, 5+ failed logins from $(src_ip) in 600s (last user $(username))</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>authentication_failures,</group>
+  </rule>
+
+  <!-- #2 success from an IP that already tripped 100110. -->
+  <rule id="100111" level="10">
+    <if_sid>100102</if_sid>
+    <if_matched_sid>100110</if_matched_sid>
+    <same_field>src_ip</same_field>
+    <description>Cowrie: login SUCCESS from $(src_ip) as $(username) after brute force</description>
+    <mitre>
+      <id>T1110</id>
+      <id>T1078</id>
+    </mitre>
+  </rule>
+
+  <!-- #4 is listed before #3 on purpose: Wazuh follows the first matching sibling, and a key written
+       by a download (url + destfile) should report as the more specific SSH-key persistence. -->
+  <rule id="100113" level="12">
+    <if_sid>100100</if_sid>
+    <field name="eventid">^cowrie\.session\.file_download$</field>
+    <field name="destfile" type="pcre2">\.ssh/authorized_keys$</field>
+    <description>Cowrie: $(src_ip) wrote an SSH key to $(destfile)</description>
+    <mitre>
+      <id>T1098.004</id>
+    </mitre>
+  </rule>
+
+  <!-- #3 only when a url is present (matched on the raw line: 'url' is a reserved static field name in Wazuh, so <field name="url"> is rejected and the JSON decoder does not fill it): plain file writes (echo >> file) are logged without one. -->
+  <rule id="100112" level="12">
+    <if_sid>100100</if_sid>
+    <field name="eventid">^cowrie\.session\.file_download$</field>
+    <regex type="pcre2">"url":\s*"[^"]+"</regex>
+    <description>Cowrie: $(src_ip) downloaded file from $(url)</description>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+  </rule>
+
+</group>

@@ -1,0 +1,48 @@
+services:
+  cowrie:
+    image: cowrie/cowrie:3.1.11
+    restart: unless-stopped
+    ports:
+      - "${COWRIE_PORT:-22}:2222"
+    volumes:
+      # Cowrie reads etc/cowrie.cfg (overrides) and etc/userdb.txt relative to its workdir
+      - ./cowrie/cowrie.cfg:/cowrie/cowrie-git/etc/cowrie.cfg:ro
+      - ./cowrie/userdb.txt:/cowrie/cowrie-git/etc/userdb.txt:ro
+      # logs/ is all the lab may pull (rrsync is confined to it). evidence/ holds
+      # downloaded files (never execute), tty replays and host keys: it never leaves the server
+      - ./data/logs/cowrie:/cowrie/cowrie-git/var/log/cowrie
+      - ./data/evidence/cowrie:/cowrie/cowrie-git/var/lib/cowrie
+    # hardening (nothing had to be relaxed; Cowrie only needs to write to the two mounts above)
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    mem_limit: 384m
+    pids_limit: 128
+
+  # One-shot: fetch ET Open and merge our rules into /var/lib/suricata/rules/suricata.rules.
+  # Runs on every `up`, so rules refresh with each restart.
+  suricata-update:
+    image: jasonish/suricata:8.0.8
+    command: suricata-update --no-test --local /rules/acd.rules
+    volumes:
+      - ./suricata/rules:/rules:ro
+      - ./data/suricata-lib:/var/lib/suricata
+
+  # Network IDS. Host networking so it sees the server's real interface,
+  # including Cowrie's outbound wget/curl (rule 7). The image drops to the
+  # `suricata` user once it has the caps below.
+  suricata:
+    image: jasonish/suricata:8.0.8
+    restart: unless-stopped
+    depends_on:
+      suricata-update:
+        condition: service_completed_successfully
+    network_mode: host
+    cap_add: [NET_ADMIN, NET_RAW, SYS_NICE]
+    # SURICATA_EXTRA_ARGS adds more interfaces (e.g. "-i dmz0"); empty = old single-interface behaviour
+    command: -i ${SURICATA_IFACE:-eth0} ${SURICATA_EXTRA_ARGS:-} --set vars.address-groups.HOME_NET=${HOME_NET:?set HOME_NET in .env}
+    volumes:
+      - ./data/logs/suricata:/var/log/suricata
+      - ./data/suricata-lib:/var/lib/suricata
+    mem_limit: 1g

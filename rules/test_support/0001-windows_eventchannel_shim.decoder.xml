@@ -1,0 +1,9 @@
+<!-- TEST ONLY, never deployed. wazuh-logtest does not run the manager's built-in Windows event decoder,
+     so stock rules (which need decoded_as windows_eventchannel) would never fire. This decoder gives the
+     post-decoded {"win":{...}} JSON (same shape as alerts/archives.json) that decoder name. Loaded before
+     the stock "json" decoder so it wins. -->
+<decoder name="windows_eventchannel">
+  <type>ossec</type>
+  <prematch>^{"win":{"system"</prematch>
+  <plugin_decoder>JSON_Decoder</plugin_decoder>
+</decoder>

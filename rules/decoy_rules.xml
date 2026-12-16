@@ -1,0 +1,28 @@
+<!-- Custom decoy rules, ID range 100300-100399. Any touch of a decoy is suspicious by design. -->
+<group name="decoy,acd_custom,windows,">
+
+  <!-- #9 extension of 60106 (4769 audit success) / 60131 (4769 audit failure).
+       92651 is also listed because Wazuh follows the FIRST matching child only: stock 92651 (level 0, any
+       IPv4 client) sits under 60106 and would otherwise hide this rule, so we also hang under it. -->
+  <rule id="100300" level="14">
+    <if_sid>60106,60131,92651</if_sid>
+    <field name="win.eventdata.serviceName" type="pcre2">(?i)^svc-sqlbackup$</field>
+    <description>Decoy Kerberoast: service ticket requested for decoy account svc-sqlbackup by $(win.eventdata.ipAddress) (encryption type $(win.eventdata.ticketEncryptionType); 0x17 = RC4, typical of Kerberoasting)</description>
+    <mitre>
+      <id>T1558.003</id>
+    </mitre>
+  </rule>
+
+  <!-- #10 new: stock ruleset has no 4663 rule. Child of 60103 (Security audit success). -->
+  <rule id="100301" level="13">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^4663$</field>
+    <!-- \\+ : the real agent sends paths with doubled backslashes (C:\\Shares\\IT\\...), found on the live DC -->
+    <field name="win.eventdata.objectName" type="pcre2">(?i)\\+Shares\\+IT\\+admin-passwords\.xlsx$</field>
+    <description>Decoy file opened: $(win.eventdata.objectName) by $(win.eventdata.subjectUserName)</description>
+    <mitre>
+      <id>T1083</id>
+    </mitre>
+  </rule>
+
+</group>

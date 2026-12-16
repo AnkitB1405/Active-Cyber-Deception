@@ -1,0 +1,44 @@
+<!-- Custom Windows rules, ID range 100200-100299. Eventchannel JSON fields live under win.*. -->
+<group name="windows,acd_custom,">
+
+  <!-- #5 extension of 60122 (4625 logon failure). Stock 60204 counts failures per IP regardless of
+       account; this one needs 5 DIFFERENT accounts, which is spraying rather than one user mistyping. -->
+  <rule id="100200" level="10" frequency="5" timeframe="120">
+    <if_matched_sid>60122</if_matched_sid>
+    <same_field>win.eventdata.ipAddress</same_field>
+    <different_field>win.eventdata.targetUserName</different_field>
+    <description>Password spraying: $(win.eventdata.ipAddress) failed logon against 5+ different accounts in 120s</description>
+    <mitre>
+      <id>T1110.003</id>
+    </mitre>
+    <group>authentication_failures,</group>
+  </rule>
+
+  <!-- #6 new. Stock 92057 only fires when the PARENT is powershell; this catches any launcher.
+       Flag may be -e, -ec, -en... -encodedcommand (PowerShell accepts prefixes) followed by a long base64 blob. -->
+  <rule id="100201" level="10">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s[-/](e|ec|en[a-z]*)\s+["']?[A-Za-z0-9+/]{40,}={0,2}</field>
+    <description>Encoded PowerShell command line (base64 argument) run by $(win.eventdata.image)</description>
+    <mitre>
+      <id>T1059.001</id>
+    </mitre>
+  </rule>
+
+  <!-- #8 new (sibling of stock 60117, level 9, T1070.004, which needs severity INFORMATION). Child of stock
+       63103 ("audit log was cleared", level 5): on the live DC a real 1102 is claimed by 63108 -> 63103 before
+       any sibling of ours under 60017 is tried, so we extend 63103 and raise it to level 12. -->
+  <rule id="100202" level="12">
+    <if_sid>63103</if_sid>
+    <description>Security event log cleared on $(win.system.computer)</description>
+    <!-- ATT&CK v19+ renamed this to T1685.005 (Disable or Modify Tools: Clear Windows Event Logs, tactic
+         Defense Impairment). Wazuh 4.14.11 bundles a pre-v19 ATT&CK database that only knows T1070.001,
+         so the old ID stays here for the dashboard to label it. -->
+    <mitre>
+      <id>T1070.001</id>
+    </mitre>
+    <group>logs_cleared,</group>
+  </rule>
+
+</group>

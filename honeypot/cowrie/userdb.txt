@@ -1,0 +1,6 @@
+root:x:P@ssw0rd
+root:x:admin123
+root:x:root123
+root:x:1qaz2wsx
+ubuntu:x:ubuntu
+admin:x:admin1234

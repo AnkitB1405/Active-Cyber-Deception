@@ -1,0 +1,10 @@
+[Unit]
+Description=Pull honeypot logs every 5 minutes
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=5min
+# no Persistent=: one run after boot is enough, the pull itself catches up on any backlog
+
+[Install]
+WantedBy=timers.target

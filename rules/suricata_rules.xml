@@ -1,0 +1,15 @@
+<!-- Custom Suricata rules, ID range 100400-100499. -->
+<group name="suricata,ids,acd_custom,">
+
+  <!-- #7 extension of 86601 (stock: every eve.json alert). signature 9000001 is our own Suricata rule:
+       script or binary fetched over HTTP from a bare IP. Compare with Cowrie rule 3 (same technique, other sensor). -->
+  <rule id="100400" level="10">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature_id">^9000001$</field>
+    <description>Suricata: ingress tool transfer over HTTP from bare IP, $(src_ip) to $(dest_ip) $(http.url)</description>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+  </rule>
+
+</group>

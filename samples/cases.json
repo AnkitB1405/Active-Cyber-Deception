@@ -1,0 +1,23 @@
+[
+ {"name": "r5_spray_bad", "samples": ["windows/rule5_spray_bad.jsonl"], "log_format": "eventchannel", "location": "EventChannel", "expect": 100200},
+ {"name": "r5_spray_normal", "samples": ["windows/rule5_spray_normal.jsonl"], "log_format": "eventchannel", "location": "EventChannel", "expect_silent": [100200]},
+ {"name": "r6_encps_bad", "samples": ["windows/rule6_encps_bad.jsonl"], "log_format": "eventchannel", "location": "EventChannel", "expect": 100201},
+ {"name": "r6_encps_normal", "samples": ["windows/rule6_encps_normal.jsonl"], "log_format": "eventchannel", "location": "EventChannel", "expect_silent": [100201]},
+ {"name": "r8_logclear_normal", "samples": ["windows/rule8_logclear_normal.jsonl"], "log_format": "eventchannel", "location": "EventChannel", "expect_silent": [100202]},
+ {"name": "r9_kerberoast_bad", "samples": ["windows/rule9_kerberoast_bad.jsonl"], "log_format": "eventchannel", "location": "EventChannel", "expect": 100300},
+ {"name": "r9_kerberoast_normal", "samples": ["windows/rule9_kerberoast_normal.jsonl"], "log_format": "eventchannel", "location": "EventChannel", "expect_silent": [100300]},
+ {"name": "r10_decoyfile_bad", "samples": ["windows/rule10_decoyfile_bad.jsonl"], "log_format": "eventchannel", "location": "EventChannel", "expect": 100301},
+ {"name": "r10_decoyfile_normal", "samples": ["windows/rule10_decoyfile_normal.jsonl"], "log_format": "eventchannel", "location": "EventChannel", "expect_silent": [100301]},
+ {"name": "cowrie_bruteforce", "samples": ["cowrie/bruteforce_success.json"], "log_format": "json", "location": "/var/ossec/logs/honeypot/cowrie.json", "expect": 100110, "expect_silent": [100112, 100113]},
+ {"name": "cowrie_bruteforce_success", "samples": ["cowrie/bruteforce_success.json"], "log_format": "json", "location": "/var/ossec/logs/honeypot/cowrie.json", "expect": 100111},
+ {"name": "cowrie_few_failures", "samples": ["cowrie/few_failures.json"], "log_format": "json", "location": "/var/ossec/logs/honeypot/cowrie.json", "expect_silent": [100110, 100111]},
+ {"name": "cowrie_normal_login", "samples": ["cowrie/normal_login.json"], "log_format": "json", "location": "/var/ossec/logs/honeypot/cowrie.json", "expect_silent": [100110, 100111, 100112, 100113]},
+ {"name": "cowrie_download", "samples": ["cowrie/download.json"], "log_format": "json", "location": "/var/ossec/logs/honeypot/cowrie.json", "expect": 100112, "expect_silent": [100113]},
+ {"name": "cowrie_ssh_key", "samples": ["cowrie/ssh_key.json"], "log_format": "json", "location": "/var/ossec/logs/honeypot/cowrie.json", "expect": 100113, "expect_silent": [100112]},
+ {"name": "r7_suricata_bad", "samples": ["suricata/rule7_bad.json"], "log_format": "json", "location": "/var/ossec/logs/honeypot/suricata/eve.json", "expect": 100400},
+ {"name": "r7_suricata_good", "samples": ["suricata/rule7_good.json"], "log_format": "json", "location": "/var/ossec/logs/honeypot/suricata/eve.json", "expect_silent": [100400]},
+ {"name": "r6_encps_real", "samples": ["windows/rule6_encps_real.jsonl"], "log_format": "eventchannel", "location": "EventChannel", "expect": 92057, "expect_silent": [100201], "note": "PowerShell parent: stock 92057 (level 12, same technique) is the alert by design; 100201 covers other parents"},
+ {"name": "r8_logclear_real", "samples": ["windows/rule8_logclear_real.jsonl"], "log_format": "eventchannel", "location": "EventChannel", "expect": 100202},
+ {"name": "r9_kerberoast_real", "samples": ["windows/rule9_kerberoast_real.jsonl"], "log_format": "eventchannel", "location": "EventChannel", "expect": 100300},
+ {"name": "r10_decoyfile_real", "samples": ["windows/rule10_decoyfile_real.jsonl"], "log_format": "eventchannel", "location": "EventChannel", "expect": 100301}
+]
