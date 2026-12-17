@@ -9,6 +9,7 @@ data/
 *.pcap
 *.pcapng
 downloads/
+reports/evidence/
 # VMs
 *.iso
 *.ova
