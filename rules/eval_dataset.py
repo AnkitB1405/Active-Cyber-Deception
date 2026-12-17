@@ -15,7 +15,7 @@ Reuses the container/driver model of test_rules.py. One logtest session (shared 
 is used for the whole corpus, in file order, so frequency rules (spray, brute force)
 accumulate exactly as the live manager would see them. Feed events in time order.
 """
-import collections, glob, json, os, subprocess, sys, time, uuid
+import collections, glob, gzip, json, os, subprocess, sys, time, uuid
 
 IMAGE = "wazuh/wazuh-manager:4.14.11"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -69,7 +69,8 @@ def sh(*a, **k):
 def truth_counts(files):
     c = collections.Counter()
     for f in files:
-        for line in open(f, errors="replace"):
+        op = gzip.open if f.endswith(".gz") else open
+        for line in op(f, "rt", errors="replace"):
             line = line.strip()
             if not line:
                 continue
@@ -117,7 +118,8 @@ def main():
                      sh("docker", "exec", name, "grep", "-E", "ERROR|CRITICAL",
                         "/var/ossec/logs/ossec.log").stdout[-800:])
         # stream every corpus file into one logtest session, in order
-        cat = subprocess.Popen(["cat", *files], stdout=subprocess.PIPE)
+        reader = ["gzip", "-dc"] if files[0].endswith(".gz") else ["cat"]
+        cat = subprocess.Popen([*reader, *files], stdout=subprocess.PIPE)
         t0 = time.time()
         p = subprocess.run(
             ["docker", "exec", "-i", "-e", "LOGFMT=" + a.log_format, "-e", "LOC=" + a.location,
