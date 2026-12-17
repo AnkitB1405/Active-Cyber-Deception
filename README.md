@@ -4,7 +4,7 @@
 
 `Wazuh 4.14.11` · `Cowrie 3.1.11` · `Suricata 8.0.8` · `Windows Server 2025 AD` · `Sysmon` · `MITRE ATT&CK` · `VMware` · `cloud-init` · `nftables`
 
-> **Status:** lab built and proven in VMware. All ten rules fire on real events from live attacks. Next: scoring the rules against public datasets, and incident reports.
+> **Status:** lab built and proven in VMware. All ten rules fire on real events from live attacks, and the honeypot rules score **100% recall on successful-login detection across 11.3M events** of a real public honeynet corpus ([evaluation](rules/EVALUATION.md)). Next: incident reports, then portable Sigma/SPL/KQL versions.
 
 Full write-up, covering how each part works, why it was built this way, test results and lessons learned: **[DOCUMENTATION.md](DOCUMENTATION.md)**.
 

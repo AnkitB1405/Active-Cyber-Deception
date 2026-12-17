@@ -257,12 +257,14 @@ Passing your own tests is not the same as working on real data. The next step sc
 | 5, 6, 8, 9 | [Splunk attack_data](https://github.com/splunk/attack_data) (tuning), [EVTX-ATTACK-SAMPLES](https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES) (held out) | whether rules fire on attacks recorded on other machines |
 | 7 | Mirai pcap from [malware-traffic-analysis.net](https://malware-traffic-analysis.net/2025/12/17/index.html); benign traffic from [CIC-IDS2017](https://www.unb.ca/cic/datasets/ids-2017.html) Monday and [Stratosphere](https://www.stratosphereips.org/datasets-overview) normal captures | recall on a real dropper; false positives on normal traffic |
 
+**Result (CyberLab, rules 1–4).** A 21-day representative sample (2019-05-13 → 2020-02-18, 11,289,755 events, 0 parse errors) scored at 2,738 events/s. Every successful honeypot login was alerted — **725,729 / 725,729 = 100% recall** (688,043 low-severity `100102` + 37,686 high-severity `100111` after a brute force). The brute-force rule fired ~11,188×/day, and 5.2% of successful logins followed a brute force. Full method, numbers and honest caveats (anonymised-IP mapping, count-based frequency replay) are in [`rules/EVALUATION.md`](rules/EVALUATION.md); re-run the full 293 days with `rules/test_support/score_corpus.sh 1`.
+
 The decoy rules (9, 10) can't be scored on anyone else's data, because no one else has our decoy names. Public sets check field parsing only, and the live DC test stays the proof. Only network captures are used from malware sites; samples are never downloaded or run.
 
 ## 13. Limitations and next steps
 
 - **The spray that proved rule 5 came from the host, not a separate attacker box.** The events are real (NTLM network logons, logon type 3, a real remote source address), but a more realistic run would spray and Kerberoast from the attacker VM with `kerbrute` / impacket `GetUserSPNs`. That is on the Level 2 plan.
-- **The honeypot data so far is self-generated.** Real-attacker findings will come from the CyberLab dataset (scored with `rules/eval_dataset.py`) and, optionally, a short internet-facing run of the same honeypot.
+- **Live honeypot data is still self-generated, but the rules are now proven on real attacker traffic.** They scored 100% recall on successful-login detection across 11.3M events of the CyberLab honeynet corpus ([`rules/EVALUATION.md`](rules/EVALUATION.md)). A short internet-facing run of our own honeypot is still on the Level 2 plan.
 - **Single DC, single domain.** Fine for a lab; a real estate has many DCs and much more noise.
 - **Wazuh-only rules.** A Sigma version of each rule, converted to Splunk SPL and Microsoft Sentinel KQL, would make them portable.
 - **Incident reports.** Five reports (alert → evidence → verdict → response) built from the lab's own alerts.
