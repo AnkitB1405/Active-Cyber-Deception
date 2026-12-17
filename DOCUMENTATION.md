@@ -228,8 +228,9 @@ bash lab/windows/test_dc.sh                                 # DC checks + live d
 | Real VMware run, honeypot side | `attack all` → Wazuh | alerts 100110, 100111, 100112, 100113, 100400 all raised; honeypot private-range drop counter 0 |
 | Pull reconciliation | Events on the honeypot vs. events read by Wazuh | `cowrie.json` 58 = 58 = 58, 0 duplicates, 0 drops |
 | `lab/windows/test_dc.sh` | 20 configuration checks, the agent is active, then a live run (decoy ticket, decoy file read, encoded PowerShell, log clear); reverts to a clean snapshot afterwards | 24/24; rules 100300, 100301, 100201, 100202 fire on real events |
+| `lab/windows/spray_test.sh` | Six deliberately-failing SMB logons from the host against six DC accounts (password spraying) | rule 100200 fires on the 5th distinct account; real 4625 events captured into the sample suite |
 
-Not yet proven live: **rule 5** (password spraying), which needs failed logons arriving from another machine.
+All ten rules now fire on live events. The real 4625 spray events are saved (sanitised) as `samples/windows/rule5_spray_real.jsonl` and run as case `r5_spray_real`, where the manager's real behaviour shows: stock rule 60122 claims each individual failed logon, and on the fifth distinct account our 100200 fires on top.
 
 ## 11. What broke, and what it taught
 
@@ -248,6 +249,8 @@ Real systems broke things that tests had passed. These are the useful lessons.
 
 Passing your own tests is not the same as working on real data. The next step scores the rules against public corpora they were never tuned on. Each set is split into a tuning part and a held-out part that is scored once.
 
+`rules/eval_dataset.py` does the scoring: it streams a foreign newline-JSON log through the *actual* rules in the same throwaway `wazuh-manager` container the test harness uses, counts what fires per rule, and (for Cowrie) counts raw ground-truth events straight from the data, so recall is a transparent `fires ÷ ground truth` rather than a guess. One logtest session is used for the whole corpus, in time order, so frequency rules (brute force, spraying) accumulate exactly as the live manager would see them.
+
 | Rules | Dataset | Measures |
 |---|---|---|
 | 1–4 | CyberLab honeynet: 293 days of real Cowrie JSON, CC BY 4.0 ([Zenodo 3687527](https://zenodo.org/records/3687527)) | recall against an independent count, alerts per day, field drift between Cowrie versions |
@@ -258,8 +261,8 @@ The decoy rules (9, 10) can't be scored on anyone else's data, because no one el
 
 ## 13. Limitations and next steps
 
-- **Rule 5 has not fired on a live event yet.** Next: run spraying (kerbrute) and Kerberoasting (impacket `GetUserSPNs`) from the attacker VM over the network, so events carry a real remote source.
-- **The honeypot data so far is self-generated.** Real-attacker findings will come from the CyberLab dataset and, optionally, a short internet-facing run of the same honeypot.
+- **The spray that proved rule 5 came from the host, not a separate attacker box.** The events are real (NTLM network logons, logon type 3, a real remote source address), but a more realistic run would spray and Kerberoast from the attacker VM with `kerbrute` / impacket `GetUserSPNs`. That is on the Level 2 plan.
+- **The honeypot data so far is self-generated.** Real-attacker findings will come from the CyberLab dataset (scored with `rules/eval_dataset.py`) and, optionally, a short internet-facing run of the same honeypot.
 - **Single DC, single domain.** Fine for a lab; a real estate has many DCs and much more noise.
 - **Wazuh-only rules.** A Sigma version of each rule, converted to Splunk SPL and Microsoft Sentinel KQL, would make them portable.
 - **Incident reports.** Five reports (alert → evidence → verdict → response) built from the lab's own alerts.

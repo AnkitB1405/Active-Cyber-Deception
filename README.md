@@ -4,7 +4,7 @@
 
 `Wazuh 4.14.11` · `Cowrie 3.1.11` · `Suricata 8.0.8` · `Windows Server 2025 AD` · `Sysmon` · `MITRE ATT&CK` · `VMware` · `cloud-init` · `nftables`
 
-> **Status:** lab built and proven in VMware. Nine of the ten rules fire on real events from live attacks; rule 5 (password spraying) still needs a live run from the attacker VM. Next: scoring the rules against public datasets, and incident reports.
+> **Status:** lab built and proven in VMware. All ten rules fire on real events from live attacks. Next: scoring the rules against public datasets, and incident reports.
 
 Full write-up, covering how each part works, why it was built this way, test results and lessons learned: **[DOCUMENTATION.md](DOCUMENTATION.md)**.
 
@@ -38,7 +38,7 @@ The honeypot is assumed compromised. It holds no credentials, can't open connect
 | 2 | Cowrie | Successful login after a brute force | T1110, T1078 | 100111 | ✔ |
 | 3 | Cowrie | File downloaded during a session | T1105 | 100112 | ✔ |
 | 4 | Cowrie | SSH key written to `authorized_keys` | T1098.004 | 100113 | ✔ |
-| 5 | Windows | One source failing against 5+ accounts | T1110.003 | 100200 | pending |
+| 5 | Windows | One source failing against 5+ accounts | T1110.003 | 100200 | ✔ |
 | 6 | Windows (Sysmon) | Encoded PowerShell command | T1059.001 | 100201 | ✔ |
 | 7 | Suricata | Script/binary fetched over HTTP from a bare IP | T1105 | 100400 + sid 9000001 | ✔ |
 | 8 | Windows | Security log cleared | T1070.001 (now T1685.005) | 100202 | ✔ |
