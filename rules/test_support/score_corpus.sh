@@ -24,7 +24,7 @@ mapfile -t ALL < <(ls -1 "$D"/*.json.gz | sort)
 SAMPLE=()
 for i in "${!ALL[@]}"; do (( i % stride == 0 )) && SAMPLE+=("${ALL[$i]}"); done
 echo "corpus: ${#ALL[@]} days available; scoring ${#SAMPLE[@]} day(s) (stride $stride)"
-printf '%s\n' "${SAMPLE[@]##*/}" | sed 's/^/  /'
+printf '  %s\n' "${SAMPLE[@]##*/}"
 
 echo "== transform =="
 python3 -I "$here/rules/test_support/cyberlab_to_ndjson.py" "${SAMPLE[@]}" \

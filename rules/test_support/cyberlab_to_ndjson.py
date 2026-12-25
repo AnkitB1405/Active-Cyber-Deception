@@ -61,7 +61,7 @@ def events(path):
             if not isinstance(item, dict):
                 continue
             for v in item.values():             # {session_id: [event, ...]}
-                for e in (v if isinstance(v, list) else [v]):
+                for e in (v if isinstance(v, list) else ()):
                     if isinstance(e, dict):
                         yield e
 
