@@ -68,9 +68,14 @@ size, not the percentages below.
 
 ## Resume bullets (real numbers)
 
-- Scored 10 custom Wazuh/MITRE ATT&CK detection rules against 11.3M events of real
-  SSH-honeypot traffic (CyberLab, Zenodo), achieving **100% recall on
+- Scored 4 custom Wazuh/MITRE ATT&CK honeypot detection rules against 11.3M events
+  of real SSH-honeypot traffic (CyberLab, Zenodo), achieving **100% recall on
   successful-login detection** (725,729 events) with zero parse errors.
+
+  *(Say "4", not "10". The corpus is Cowrie-only, so it contains no Windows or
+  Suricata events and cannot exercise rules 5-10. All ten rules are proven to fire
+  on live attacks in the lab — that is a separate, weaker claim, and conflating the
+  two is the kind of thing an interviewer catches.)*
 - Built a streaming evaluation harness that replays an anonymised public honeynet
   corpus through the production rule set in a throwaway Wazuh container, measuring
   per-rule recall against an independent ground-truth count.
