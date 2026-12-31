@@ -98,7 +98,7 @@ The fake host is called `srv-db01`, so it looks like a database server worth bre
 
 **Kerberos and Kerberoasting.** A domain login gets a ticket-granting ticket (event 4768). To use a service, the user asks the DC for a service ticket for that service's SPN (event **4769**). Part of the service ticket is encrypted with the service account's password hash, and **any** domain user can request one for **any** SPN. An attacker requests tickets, takes them offline and cracks the passwords with no lockouts and no further traffic. That's Kerberoasting (T1558.003). RC4 encryption (`0x17`) cracks fastest.
 
-**Why the decoy works.** A real DC logs thousands of normal 4769s a day, so spotting the malicious ones is hard. `svc-sqlbackup` has a believable SPN (`MSSQLSvc/sql01.acd.lab:1433`) and description, but nothing real uses it. A 4769 for it has a legitimate base rate of zero, so rule 9 is a single condition at level 14.
+**Why the decoy works.** A busy DC logs normal 4769s constantly, so spotting the malicious ones among them is hard. `svc-sqlbackup` has a believable SPN (`MSSQLSvc/sql01.acd.lab:1433`) and description, but nothing real uses it. A 4769 for it has a legitimate base rate of zero, so rule 9 is a single condition at level 14.
 
 **Auditing.** Windows logs nothing that isn't switched on:
 - `auditpol` enables the subcategories the rules need: Logon/Logoff, Kerberos Service Ticket Operations, Kerberos Authentication Service, File System, Process Creation, Account Management and Audit Policy Change.
