@@ -28,3 +28,6 @@ lab/.secrets/
 lab/local.env
 # private planning notes (resume, interview prep, hardware)
 project-overview.md
+# agent skills installed for this project (teaching/video tooling, local only)
+.agents/
+skills-lock.json
