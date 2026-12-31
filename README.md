@@ -1,10 +1,10 @@
 # Active Cyber Deception
 
-**A SOC lab built around deception.** An SSH honeypot, a decoy Kerberos account and a decoy password file are planted where no legitimate user has a reason to touch them. A Wazuh SIEM collects everything and raises alerts mapped to MITRE ATT&CK. Every VM is built from code, and every rule is proven by tests and live attacks.
+**A SOC lab built around deception.** An SSH honeypot, a decoy Kerberos account and a decoy password file are planted where no legitimate user has a reason to touch them. A Wazuh SIEM collects everything and raises alerts mapped to MITRE ATT&CK. Every VM is built from code, and every rule is proven by tests and by attacks run in the lab.
 
 `Wazuh 4.14.11` · `Cowrie 3.1.11` · `Suricata 8.0.8` · `Windows Server 2025 AD` · `Sysmon` · `MITRE ATT&CK` · `VMware` · `cloud-init` · `nftables`
 
-> **Status:** lab built and proven in VMware. All ten rules fire on real events from live attacks, and the honeypot rules score **100% recall on successful-login detection across 11.3M events** of a real public honeynet corpus ([evaluation](rules/EVALUATION.md)). Next: incident reports, then portable Sigma/SPL/KQL versions.
+> **Status:** lab built and proven in VMware. All ten rules fire on real events from attacks run in the lab, and the honeypot rules score **100% recall on successful-login detection across 11.3M events** of a real public honeynet corpus ([evaluation](rules/EVALUATION.md)). Next: incident reports, then portable Sigma/SPL/KQL versions.
 
 Full write-up, covering how each part works, why it was built this way, test results and lessons learned: **[DOCUMENTATION.md](DOCUMENTATION.md)**.
 
