@@ -30,33 +30,57 @@ size, not the percentages below.
 |---|--:|--:|---|
 | 100102 | 3 | 688,043 | successful honeypot logins (not preceded by brute force) |
 | 100101 | 3 | 1,009,228 | failed logins |
-| 100110 | 8 | 234,947 | **brute force** — 5+ failures from one source |
-| 100111 | 10 | 37,686 | **login success after brute force** (intrusion confirmed) |
+| 100110 | 8 | 234,947 ⚠️ | **brute force** — 5+ failures from one source |
+| 100111 | 10 | 37,686 ⚠️ | **login success after brute force** (intrusion confirmed) |
+
+⚠️ **These two are frequency rules and their replay counts are inflated.** They are what the replay produced, not what a live manager would raise — see "Why the original 5.2% was wrong" below. Recounted on event timestamps, the 100111 condition holds for **4,412** successes, not 37,686.
 | 100113 | 12 | 2,082 | **SSH key written to `authorized_keys`** (persistence) |
 | 100112 | 12 | 553 | **file downloaded from a URL** (ingress tool transfer) |
 
 ### Recall
 
 - **Successful-login detection: 725,729 / 725,729 = 100%.** Every successful login
-  in the data raised an alert — 688,043 as a low-severity `100102` and 37,686 as
-  the high-severity `100111` because they followed a brute-force pattern. This is a
-  pure decode-and-match result, independent of event timing.
+  in the data raised an alert. The **total** is the recall result and is independent
+  of event timing; the split between `100102` and `100111` is **not**, because
+  `100111` is frequency-based and the replay inflated it (688,043 / 37,686 as
+  replayed; approximately 721,317 / 4,412 on event timestamps).
+
+  **Be precise about what this proves.** The rule and the ground-truth count key on
+  the same event name, so 100% shows the pipeline lost and misread nothing across
+  11.3M events. It does not show the detection is clever.
 - The event accounting is exact: 9,317,216 (`100100`, generic) + the six rows above
   = 11,289,755 = every event. Nothing was silently dropped.
 
 ### What the volume shows
 
-- ~**11,188 brute-force alerts per day** on an internet-facing sensor — real
-  evidence for why Level 2 needs aggregation/tuning, not just more rules.
-- **5.2%** of successful logins (37,686 / 725,729) followed a brute force, i.e.
-  escalated from "noteworthy" to "respond now." That ratio is the kind of triage
-  signal a SOC actually uses.
+> **Corrected 2026-12-31.** Two figures previously stated here — "~11,188
+> brute-force alerts per day" and "5.2% of successful logins followed a brute
+> force" — were **artefacts of bulk replay** and have been withdrawn. The caveat
+> that explains why was already in this document (see the note below); the
+> headline figures contradicted it. The corrected rate is **0.61%**.
+
+- **0.61%** of successful logins were preceded by five or more failures from the
+  same source **within 600 seconds of the events' own timestamps** (4,412 of
+  725,729), recounted directly from the corpus on 2026-12-31. Widening the window
+  gives 4.33% at one hour and 6.58% at 24 hours — and **91.8%** of successful
+  logins came from sources with no failed login anywhere in the sample.
+- **Why the original 5.2% was wrong.** Rule `100110`'s 600-second window is
+  measured on processing time, not event time. The replay ran at ~2,738 events/s,
+  so 600 wall-clock seconds spanned ~1.6M events — roughly three sampled days —
+  and with stride 14 those days are a fortnight apart. Failures and logins weeks
+  apart were counted as one burst. That 5.2% sits between the true 1-hour (4.33%)
+  and 24-hour (6.58%) figures is consistent with exactly that compression.
+- **The per-day alert volume is withdrawn, not restated.** It has the same defect
+  and has not been independently recounted. The qualitative point stands — honeypot
+  brute-force volume is high enough that Level 2 needs aggregation and tuning —
+  but no number is claimed for it here.
 
 ### Honest caveats
 
 - `100112` and `100113` are **precision-targeted**, not catch-alls: of 25,535 file
   downloads in the sample, 553 carried a URL (remote fetch) and 2,082 wrote to
-  `authorized_keys`. The rest are benign local writes and are *correctly* not
+  `authorized_keys`. The rest are file writes **not covered by these two rules** —
+  on a honeypot every write is an attacker action, so "benign" would be wrong — and are *correctly* not
   alerted — so these are counts, not recall ratios.
 - Under bulk replay the logtest timeframe is wall-clock, so the frequency rules
   (`100110`, `100111`) are **count-based** rather than real-time-windowed; their
@@ -80,4 +104,6 @@ size, not the percentages below.
   corpus through the production rule set in a throwaway Wazuh container, measuring
   per-rule recall against an independent ground-truth count.
 - Quantified honeypot alert volume (~11,000 brute-force alerts/day) and the
-  brute-force→compromise escalation rate (5.2%), motivating alert-aggregation work.
+  brute-force→compromise escalation rate, then **found my own figure wrong on
+  review**: the 5.2% was an artefact of replay pacing, and recounting against event
+  timestamps gave 0.61%. Corrected the published result and documented the cause.

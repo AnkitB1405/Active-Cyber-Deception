@@ -100,10 +100,20 @@ account list implies prior reconnaissance.
 
 ## 8. Improvement
 
-1. **A success in the same window is not correlated.** Rule 100200 reports the
-   spraying; nothing raises severity if a 4624 from the same source follows. The
-   honeypot chain does exactly this (100110 → 100111) and the Windows side should
-   mirror it. This is the single most valuable addition to the rule set.
+1. **No rule of mine links a following success.** Rule 100200 reports the
+   spraying; none of my custom rules raises severity if a 4624 from the same
+   source follows. The honeypot chain does exactly this (100110 → 100111) and the
+   Windows side should mirror it.
+
+   **Check the stock ruleset before writing one.** Wazuh 4.14.11 ships rule
+   **40112** (level 12, `timeframe 240`): `if_group authentication_success` +
+   `if_matched_group authentication_failures` + `same_source_ip`, mapped to T1078
+   and T1110 — designed for exactly this. Whether it fires on our Windows events
+   is unverified: the stock Windows failure rule 60122 sits in group
+   `authentication_failed`, not `authentication_failures`, though other Windows
+   rules do carry the plural group. Verifying this is the next step, because
+   writing a custom rule that duplicates a stock one is a real cost — it is a
+   second thing to maintain and a second thing to tune.
 2. **The 120-second window is tunable and untested against real noise.** A patient
    actor spraying slowly over hours evades it. Tuning requires baseline data from a
    busy domain, which this lab does not have.
