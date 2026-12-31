@@ -7,13 +7,14 @@
 
 ## 1. Summary
 
-At 11:02:51 UTC on 2026-12-17, domain controller `DC01` recorded a series of
-failed network logons from a single source against several different accounts.
-Wazuh raised rule **100200** (password spraying, level 10, T1110.003) when the
-fifth distinct account was attempted — the account named in the alert is `backup`.
+At 10:45 UTC on 2026-12-17, domain controller `DC01` recorded five failed network
+logons from a single source, each against a different account, over nine seconds.
+Wazuh raised rule **100200** (password spraying, level 10, T1110.003) on the fifth
+distinct account, `backup`, 0.9 seconds after the last failure.
 
-The pattern is the inverse of a brute force: few attempts per account, many
-accounts, so that no single account locks out.
+The pattern is the inverse of a brute force: **one** password tried against many
+accounts (`lab/windows/spray_test.sh` uses a single wrong password for all five),
+so no account accumulates enough failures to lock out.
 
 ## 2. Alert
 
@@ -22,20 +23,35 @@ accounts, so that no single account locks out.
 | Rule | `100200` (level 10, T1110.003 — Password Spraying) |
 | Agent | `DC01` (real Wazuh agent on the domain controller) |
 | Source | `10.10.10.1` |
-| Account at trigger | `backup` |
-| Underlying events | Windows Security 4625, logon type 3 (network) |
+| Agent ID / DC address | `003` / `10.10.10.10` |
+| Account at trigger | `backup` (fifth distinct account) |
+| Rule frequency / fired | 5 / 1 |
+| Underlying events | Five Windows Security 4625, all logon type 3 (network) |
 
 ## 3. Timeline (UTC)
 
-| Time | Event |
-|---|---|
-| ~11:02:4x | Successive 4625 failures from `10.10.10.1`, each against a different account |
-| 11:02:51 | Rule 100200 fires on the fifth distinct `targetUserName` within 120 s |
+| Time (UTC) | Account | `subStatus` | Gap |
+|---|---|---|---|
+| 10:45:39.753 | `jsmith` | `0xC000006A` — wrong password | — |
+| 10:45:41.894 | `svc-sqlbackup` | `0xC000006A` — wrong password | 2.141 s |
+| 10:45:43.975 | `administrator` | `0xC000006A` — wrong password | 2.081 s |
+| 10:45:46.081 | `sqladmin` | `0xC0000064` — no such user | 2.106 s |
+| 10:45:48.190 | `backup` | `0xC0000064` — no such user | 2.109 s |
+| **10:45:49.122** | **Rule 100200 fires** | level 10, T1110.003 | 0.932 s |
+
+The intervals are the tell: 2.141, 2.081, 2.106, 2.109 seconds. A person can type a
+password every two seconds, but not with that regularity. The *evenness* of the
+gap is what says "script", not the speed.
+
+**A second spray run was recorded the same morning**, with its alert at 11:02:51
+against the same account. This report covers the 10:45 run, because that is the
+run for which both the alert and all five underlying events were preserved.
 
 ## 4. Evidence
 
-- `reports/evidence/incident-03-spray/alerts.json` — the triggering alert.
-- `reports/evidence/incident-03-spray/raw_4625_events.jsonl` — the underlying failures.
+- `reports/evidence/incident-03-spray/alert_100200.json` — the saved alert (a trimmed record: timestamp, rule and agent, not the full raw alert).
+- `reports/evidence/incident-03-spray/raw_4625_events.jsonl` — the five underlying failures.
+- `reports/evidence/incident-03-spray/alerts.json` — the later 11:02 run, kept for completeness and **not** the basis of this report.
 - `samples/windows/rule5_spray_real.jsonl` — the same events, retained as a regression test case.
 
 ## 5. Analysis
@@ -53,7 +69,7 @@ detail is in `subStatus`, which varies:
 
 | `subStatus` | Meaning | Count in this capture |
 |---|---|---|
-| `0xC000006A` | Wrong password, account **exists** | 3 |
+| `0xC000006A` | Wrong password, account **exists** | 3 (`jsmith`, `svc-sqlbackup`, `administrator`) |
 | `0xC0000064` | No such user | 2 (`sqladmin`, `backup`) |
 
 That split is intelligence in its own right: it tells you which account names the
