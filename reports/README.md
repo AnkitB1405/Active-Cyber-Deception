@@ -9,11 +9,11 @@ activity was **real** (seen by the honeypot) or **simulated** (run in the lab).
 
 | # | Incident | Source of activity | Rule(s) | Status |
 |---|---|---|---|---|
-| 1 | Honeypot: brute force into a successful login | `lab/attacks/attack.sh bruteforce` (or real honeynet data) | 100110, 100111 | evidence pending |
-| 2 | Honeypot: post-login download + SSH key implant | `lab/attacks/attack.sh session` | 100112, 100400, 100113 | evidence pending |
-| 3 | Windows: password spraying across accounts | `lab/windows/spray_test.sh` | 100200 | evidence pending (rule 5 live) |
-| 4 | Windows: Kerberoasting the decoy service account | attacker VM (GetUserSPNs) | 100300 | evidence pending |
-| 5 | Windows: decoy file opened (deception trip-wire) | `lab/windows/test_dc.sh` decoy read | 100301 | evidence pending |
+| 1 | Honeypot: brute force into a successful login | `lab/attacks/attack.sh bruteforce` (or real honeynet data) | 100110, 100111 | **written** ([incident-01-bruteforce.md](incident-01-bruteforce.md)), evidence captured 2026-12-17 |
+| 2 | Honeypot: post-login download + SSH key implant | `lab/attacks/attack.sh session` | 100112, 100400, 100113 | **written** ([incident-02-session.md](incident-02-session.md)), evidence captured 2026-12-17 |
+| 3 | Windows: password spraying across accounts | `lab/windows/spray_test.sh` | 100200 | **written** ([incident-03-spray.md](incident-03-spray.md)), evidence captured 2026-12-17 |
+| 4 | Windows: Kerberoasting the decoy service account | attacker VM (GetUserSPNs) | 100300 | **written** ([incident-04-kerberoast.md](incident-04-kerberoast.md)), evidence captured 2026-12-17 |
+| 5 | Windows: decoy file opened (deception trip-wire) | `lab/windows/test_dc.sh` decoy read | 100301 | **written** ([incident-05-decoyfile.md](incident-05-decoyfile.md)), evidence captured 2026-12-17 |
 
 At least one report must examine a **false positive** — the cleanest candidate
 is the clean `jsmith` login that fires 100102 but not the brute-force rule, or a
