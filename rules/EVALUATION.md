@@ -21,8 +21,10 @@ Cowrie SSH-honeypot activity collected from internet-facing sensors in 2019–20
 
 **Sample scored:** 21 days at a 14-day stride across the whole capture window
 (2019-05-13 → 2020-02-18) — a representative spread, not a contiguous slice.
-Re-run the full 293 days with `score_corpus.sh 1` (~10 h); it moves the sample
-size, not the percentages below.
+Re-running the full 293 days with `score_corpus.sh 1` is outstanding. No runtime is
+claimed for it: the 21-day sample took about 69 minutes and is roughly 7.4% of the
+corpus by size, so the full run is materially longer than the "~10 h" previously
+stated here. What it changes cannot be known before it runs.
 
 ## Results (21 days, 11,289,755 events, 0 parse errors, 2,738 events/s)
 
@@ -32,10 +34,10 @@ size, not the percentages below.
 | 100101 | 3 | 1,009,228 | failed logins |
 | 100110 | 8 | 234,947 ⚠️ | **brute force** — 5+ failures from one source |
 | 100111 | 10 | 37,686 ⚠️ | **login success after brute force** (intrusion confirmed) |
-
-⚠️ **These two are frequency rules and their replay counts are inflated.** They are what the replay produced, not what a live manager would raise — see "Why the original 5.2% was wrong" below. Recounted on event timestamps, the 100111 condition holds for **4,412** successes, not 37,686.
 | 100113 | 12 | 2,082 | **SSH key written to `authorized_keys`** (persistence) |
 | 100112 | 12 | 553 | **file downloaded from a URL** (ingress tool transfer) |
+
+⚠️ **These two are frequency rules and their replay counts are inflated.** They are what the replay produced, not what a live manager would raise — see "Why the original 5.2% was wrong" below. Recounted on event timestamps, the 100111 condition holds for **4,412** successes, not 37,686.
 
 ### Recall
 
@@ -69,7 +71,10 @@ size, not the percentages below.
   so 600 wall-clock seconds spanned ~1.6M events — roughly three sampled days —
   and with stride 14 those days are a fortnight apart. Failures and logins weeks
   apart were counted as one burst. That 5.2% sits between the true 1-hour (4.33%)
-  and 24-hour (6.58%) figures is consistent with exactly that compression.
+  and 24-hour (6.58%) figures is consistent with that compression, though it is not
+  proof of it: a constant-rate replay of the login events at 2,738 events/s with a
+  600 s window yields about 7.3%, not 5.2%, so the mechanism explains a figure many
+  times too high without reproducing the exact one.
 - **The per-day alert volume is withdrawn, not restated.** It has the same defect
   and has not been independently recounted. The qualitative point stands — honeypot
   brute-force volume is high enough that Level 2 needs aggregation and tuning —
@@ -103,7 +108,5 @@ size, not the percentages below.
 - Built a streaming evaluation harness that replays an anonymised public honeynet
   corpus through the production rule set in a throwaway Wazuh container, measuring
   per-rule recall against an independent ground-truth count.
-- Quantified honeypot alert volume (~11,000 brute-force alerts/day) and the
-  brute-force→compromise escalation rate, then **found my own figure wrong on
-  review**: the 5.2% was an artefact of replay pacing, and recounting against event
-  timestamps gave 0.61%. Corrected the published result and documented the cause.
+- Measured per-rule alert volume across the corpus, and documented which figures
+  the replay method can and cannot support (see the correction note above).
