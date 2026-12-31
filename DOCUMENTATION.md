@@ -106,7 +106,7 @@ The fake host is called `srv-db01`, so it looks like a database server worth bre
 - PowerShell script-block logging (4104) is on.
 - File System auditing does nothing until an object has a **SACL**. Only the decoy file gets one ("audit successful Read by Everyone"), so event 4663 fires for that file and nothing else floods the log.
 
-**Sysmon** adds what the Security log lacks: full command lines with parent process and hashes (event 1), network connections per process (3), process access (10), registry changes (13) and DNS queries (22). It's installed with a pinned community configuration (SwiftOnSecurity sysmon-config).
+**Sysmon** adds what the Security log lacks: full command lines with parent process and hashes (event 1), network connections per process (3), registry changes (13) and DNS queries (22). It's installed with a pinned community configuration (SwiftOnSecurity sysmon-config, commit `1836897f`). Note that **process access (event 10) is not collected**: that section of the pinned config is an `include` with no rules, which the file itself documents as logging nothing. So this lab cannot see one process opening a handle to another, LSASS included — adding it would mean overriding the pinned config, and it is known for high event volume.
 
 **Events that matter here**
 
